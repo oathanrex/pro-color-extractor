@@ -60,10 +60,7 @@
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#4f46e5">
 
-    <!-- Fonts preconnect and preload -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles.css">
 
     <!-- Critical Inline CSS -->
     <style>
@@ -76,51 +73,6 @@
             -webkit-backdrop-filter: blur(12px);
         }
     </style>
-
-    <!-- Tailwind Configuration -->
-    <script>
-        window.tailwind = window.tailwind || {};
-        window.tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#f0f4ff',
-                            100: '#dbe4ff',
-                            200: '#bac8ff',
-                            300: '#91a7ff',
-                            400: '#748ffc',
-                            500: '#5c7cfa',
-                            600: '#4c6ef5',
-                            700: '#4263eb',
-                            800: '#3b5bdb',
-                            900: '#364fc7'
-                        },
-                        surface: {
-                            light: '#ffffff',
-                            dark: '#0f111a'
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'Fira Code', 'monospace']
-                    }
-                }
-            }
-        };
-    </script>
-    <script defer src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
-        rel="stylesheet">
 
     <style>
         * {
@@ -606,6 +558,9 @@
                             <button
                                 class="format-tab px-4 py-2 text-sm font-semibold rounded-lg text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
                                 data-format="hsl" role="radio" aria-checked="false">HSL</button>
+                            <button
+                                class="format-tab px-4 py-2 text-sm font-semibold rounded-lg text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+                                data-format="oklch" role="radio" aria-checked="false">OKLCH</button>
                         </div>
                         <!-- Export All -->
                         <button id="exportAllBtn" type="button"
@@ -630,6 +585,18 @@
 
                 <!-- Full Palette Bar -->
                 <div id="paletteBar" class="mt-10 h-16 sm:h-20 rounded-2xl overflow-hidden flex shadow-xl"></div>
+
+                <!-- Suite Deep-Links -->
+                <div class="mt-6 flex flex-wrap items-center justify-end gap-3">
+                    <a id="openChromaticLabLink" href="https://oathanrex.github.io/chromatic-laboratory/" target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:border-brand-500 transition-colors">
+                        Open Primary in Chromatic Lab &rarr;
+                    </a>
+                    <a id="openCssStudioLink" href="https://oathanrex.github.io/css-studio-pro/" target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-50 dark:bg-brand-900/30 border border-brand-200 dark:border-brand-800 text-xs font-semibold text-brand-700 dark:text-brand-300 hover:bg-brand-100 dark:hover:bg-brand-900/50 transition-colors">
+                        Build Gradient in CSS Studio Pro &rarr;
+                    </a>
+                </div>
             </div>
         </section>
 
@@ -1001,9 +968,28 @@
                         hex: this.rgbToHex(r, g, b).toUpperCase(),
                         rgb: `rgb(${r}, ${g}, ${b})`,
                         hsl: this.rgbToHsl(r, g, b),
+                        oklch: this.rgbToOklch(r, g, b),
                         contrast: this.wcagContrast(r, g, b),
                         contrastLabel: this.getContrastColor(r, g, b)
                     }));
+                },
+
+                rgbToOklch(r, g, b) {
+                    const toLin = v => {
+                        v /= 255;
+                        return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+                    };
+                    const lr = toLin(r), lg = toLin(g), lb = toLin(b);
+                    const l_ = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
+                    const m_ = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
+                    const s_ = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
+                    const L = 0.2104542553 * l_ + 0.793617785 * m_ - 0.0040720468 * s_;
+                    const a = 1.9779984951 * l_ - 2.428592205 * m_ + 0.4505937099 * s_;
+                    const bk = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.808675766 * s_;
+                    const C = Math.sqrt(a * a + bk * bk);
+                    let H = (Math.atan2(bk, a) * 180) / Math.PI;
+                    if (H < 0) H += 360;
+                    return `oklch(${L.toFixed(3)} ${C.toFixed(3)} ${Math.round(H)})`;
                 },
 
                 medianCut(pixels, depth) {
@@ -1096,6 +1082,7 @@
                         case 'hex': return c.hex;
                         case 'rgb': return c.rgb;
                         case 'hsl': return c.hsl;
+                        case 'oklch': return c.oklch;
                         default: return c.hex;
                     }
                 }
@@ -1220,28 +1207,20 @@
                     if (this.isProcessing) { Toast.show('Processing in progress...', 'info'); return; }
                     Toast.show('Loading image...', 'info');
                     const displayName = url.split('/').pop().split('?')[0] || 'url-image';
-                    const tryLoad = (withCors) => {
-                        const img = new Image();
-                        if (withCors) img.crossOrigin = 'anonymous';
-                        img.onload = () => {
-                            this.currentImage = img;
-                            this.showPreview(url, displayName);
-                            this.processImage(img);
-                            const urlInput = document.getElementById('urlInput');
-                            if (urlInput) urlInput.value = '';
-                        };
-                        img.onerror = () => {
-                            if (!withCors) {
-                                // First pass failed without CORS — retry with crossOrigin=anonymous
-                                tryLoad(true);
-                            } else {
-                                this.isProcessing = false;
-                                Toast.show('Failed to load URL — image may be unavailable or CORS-blocked.', 'error');
-                            }
-                        };
-                        img.src = url;
+                    const img = new Image();
+                    img.crossOrigin = 'anonymous';
+                    img.onload = () => {
+                        this.currentImage = img;
+                        this.showPreview(url, displayName);
+                        this.processImage(img);
+                        const urlInput = document.getElementById('urlInput');
+                        if (urlInput) urlInput.value = '';
                     };
-                    tryLoad(false);
+                    img.onerror = () => {
+                        this.isProcessing = false;
+                        Toast.show('Failed to load URL — image may be unreachable or block CORS pixel reading.', 'error');
+                    };
+                    img.src = url;
                 },
 
                 handleFile(file) {
@@ -1349,7 +1328,7 @@
 
                     // Render grid
                     colorGrid.innerHTML = colors.map((c, i) => {
-                        const displayValue = format === 'hex' ? c.hex : format === 'rgb' ? c.rgb : c.hsl;
+                        const displayValue = format === 'hex' ? c.hex : format === 'rgb' ? c.rgb : format === 'hsl' ? c.hsl : c.oklch;
                         // WCAG badge: show best contrast ratio (against white or black)
                         const aaWhite = c.contrast.white >= 4.5, aaaWhite = c.contrast.white >= 7;
                         const aaBlack = c.contrast.black >= 4.5, aaaBlack = c.contrast.black >= 7;
@@ -1395,8 +1374,21 @@
                         const c = this.extractedColors[ci];
                         if (!c) return '';
                         return this.currentFormat === 'hex' ? c.hex
-                            : this.currentFormat === 'rgb' ? c.rgb : c.hsl;
+                            : this.currentFormat === 'rgb' ? c.rgb
+                            : this.currentFormat === 'hsl' ? c.hsl
+                            : c.oklch;
                     };
+
+                    // Update Color Suite deep-links
+                    const labLink = document.getElementById('openChromaticLabLink');
+                    const studioLink = document.getElementById('openCssStudioLink');
+                    if (labLink && colors[0]) {
+                        labLink.href = `https://oathanrex.github.io/chromatic-laboratory/?hex=${encodeURIComponent(colors[0].hex)}`;
+                    }
+                    if (studioLink && colors.length >= 2) {
+                        const pal = colors.slice(0, 5).map(c => c.hex.replace('#', '')).join(',');
+                        studioLink.href = `https://oathanrex.github.io/css-studio-pro/?palette=${encodeURIComponent(pal)}`;
+                    }
                     colorGrid.querySelectorAll('.color-swatch').forEach(swatch => {
                         const ci = parseInt(swatch.dataset.ci);
                         const handler = () => this.copyToClipboard(getDisplay(ci));
@@ -1436,7 +1428,7 @@
                         return;
                     }
                     const lines = this.extractedColors.map((c, i) =>
-                        `Color ${i + 1}: ${c.hex} | ${c.rgb} | ${c.hsl} | WCAG vs White: ${c.contrast.white}:1 | vs Black: ${c.contrast.black}:1`
+                        `Color ${i + 1}: ${c.hex} | ${c.rgb} | ${c.hsl} | ${c.oklch} | WCAG vs White: ${c.contrast.white}:1 | vs Black: ${c.contrast.black}:1`
                     );
 
                     const output = [
@@ -1452,12 +1444,17 @@
                         ...lines,
                         '──────────────────────────────────────────',
                         '',
-                        'CSS Variables:',
-                        ':root {',
-                        ...this.extractedColors.map((c, i) => `  --color-${i + 1}: ${c.hex};`),
+                        'Tailwind v4 @theme:',
+                        '@theme {',
+                        ...this.extractedColors.map((c, i) => `  --color-palette-${i + 1}: ${c.oklch};`),
                         '}',
                         '',
-                        'Tailwind Config (extend.colors):',
+                        'CSS Variables:',
+                        ':root {',
+                        ...this.extractedColors.map((c, i) => `  --color-${i + 1}: ${c.hex}; /* ${c.oklch} */`),
+                        '}',
+                        '',
+                        'Tailwind v3 Config (extend.colors):',
                         '{',
                         ...this.extractedColors.map((c, i) => `  'palette-${i + 1}': '${c.hex}',`),
                         '}',
@@ -1469,7 +1466,7 @@
                         JSON.stringify({
                             palette: this.extractedColors.map((c, i) => ({
                                 id: i + 1,
-                                hex: c.hex, rgb: c.rgb, hsl: c.hsl,
+                                hex: c.hex, rgb: c.rgb, hsl: c.hsl, oklch: c.oklch,
                                 wcag: { vsWhite: c.contrast.white, vsBlack: c.contrast.black }
                             })),
                             generatedBy: 'Pro Color Extractor',
@@ -1505,9 +1502,15 @@
                     this.currentImage = null;
                     this.isProcessing = false;
                     this.currentFormat = 'hex';
-                    document.querySelectorAll('.format-tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.format-tab').forEach(t => {
+                        t.classList.remove('active');
+                        t.setAttribute('aria-checked', 'false');
+                    });
                     const hexTab = document.querySelector('[data-format="hex"]');
-                    if (hexTab) hexTab.classList.add('active');
+                    if (hexTab) {
+                        hexTab.classList.add('active');
+                        hexTab.setAttribute('aria-checked', 'true');
+                    }
                     // Free GPU memory
                     const canvas = this.elements.canvas;
                     if (canvas) { canvas.width = 0; canvas.height = 0; }

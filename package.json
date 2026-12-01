@@ -1,0 +1,10 @@
+{
+  "name": "pro-color-extractor",
+  "version": "2.0.0",
+  "description": "Privacy-first client-side image color palette extractor with pixel eyedropper, WCAG scoring, OKLCH & Tailwind v4 export.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "author": "Oathan Rex <oathanrex@gmail.com>",
+  "license": "MIT"
+}

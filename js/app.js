@@ -449,7 +449,9 @@
       const val = CE.formatColor(c, fmt);
       seg.setAttribute('aria-label', `Copy color ${val} (${c.percent}%)`);
       seg.title = `${val} (${c.percent}%)`;
-      seg.textContent = c.custom ? 'PIN' : `${c.percent}%`;
+      if (ordered.length <= 12 && (c.custom || c.percent >= 4)) {
+        seg.textContent = c.custom ? 'PIN' : `${c.percent}%`;
+      }
 
       const handleCopy = () => copyToClipboard(CE.formatColor(state.extractedColors[idx], state.currentFormat));
       seg.addEventListener('click', handleCopy);
@@ -649,7 +651,14 @@
     const colors = state.extractedColors;
     if (!colors.length) return;
     const W = 1200;
-    const H = 680;
+    const cols = Math.min(colors.length, 4);
+    const rows = Math.ceil(colors.length / cols);
+    const padX = 56;
+    const startY = 148;
+    const gap = 20;
+    const cardW = (W - padX * 2 - gap * (cols - 1)) / cols;
+    const cardH = colors.length <= 8 ? 190 : 152;
+    const H = Math.max(460, startY + rows * cardH + Math.max(0, rows - 1) * gap + 48);
     const c = document.createElement('canvas');
     c.width = W;
     c.height = H;
@@ -665,14 +674,6 @@
     ctx.fillStyle = '#52555E';
     ctx.font = '18px ui-monospace, monospace';
     ctx.fillText(`Pro Color Extractor · ${colors.length} colors · oathanrex.github.io/pro-color-extractor`, 56, 108);
-
-    const cols = Math.min(colors.length, 4);
-    const rows = Math.ceil(colors.length / cols);
-    const padX = 56;
-    const startY = 148;
-    const gap = 20;
-    const cardW = (W - padX * 2 - gap * (cols - 1)) / cols;
-    const cardH = Math.min(220, (H - startY - 48 - gap * (rows - 1)) / rows);
 
     colors.forEach((col, i) => {
       const colIdx = i % cols;

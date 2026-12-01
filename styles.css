@@ -652,12 +652,13 @@ a {
 
 .palette-bar__seg {
   position: relative;
-  min-width: 24px;
+  min-width: 6px;
+  overflow: hidden;
   transition: flex-grow 0.25s ease, filter 0.15s;
   display: flex;
   align-items: flex-end;
   justify-content: flex-start;
-  padding: 0.35rem 0.45rem;
+  padding: 0.35rem 0.4rem;
   font-family: var(--mono);
   font-size: 0.68rem;
   font-weight: 700;

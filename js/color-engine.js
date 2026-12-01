@@ -226,7 +226,7 @@
    * Quantize RGBA pixel array into deduplicated palette entries with dominance %.
    */
   function quantize(pixels, numColors) {
-    const safeNum = Math.max(2, Math.min(Number(numColors) || 8, 16));
+    const safeNum = Math.max(2, Math.min(Number(numColors) || 8, 32));
     if (!pixels || pixels.length === 0) return [];
 
     // Over-partition by 1 level before deduplication so merged clusters still yield rich palettes
@@ -252,7 +252,7 @@
     // Sort largest clusters first before greedy Euclidean merge so dominant hues absorb minor neighbors
     rawClusters.sort((a, b) => b.weight - a.weight);
 
-    const DEDUP_THRESHOLD = 22;
+    const DEDUP_THRESHOLD = safeNum >= 24 ? 12 : safeNum > 16 ? 16 : 22;
     const merged = [];
     for (const cl of rawClusters) {
       let absorbed = false;

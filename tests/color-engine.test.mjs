@@ -65,3 +65,15 @@ test('generateExport outputs valid code for all 7 supported export formats', () 
   const json = JSON.parse(ColorEngine.generateExport('json', colors));
   assert.equal(json.length, 2);
 });
+
+test('quantize supports up to 32 distinct colors cleanly', () => {
+  const pixels = [];
+  for (let i = 0; i < 32; i++) {
+    const r = (i * 53) % 240 + 10;
+    const g = (i * 97) % 240 + 10;
+    const b = (i * 151) % 240 + 10;
+    for (let k = 0; k < 20; k++) pixels.push([r, g, b]);
+  }
+  const res = ColorEngine.quantize(pixels, 32);
+  assert.ok(res.length >= 24 && res.length <= 32, `Expected 24..32 colors, got ${res.length}`);
+});

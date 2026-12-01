@@ -10,7 +10,7 @@ Free, zero-dependency, **100% client-side image color palette extractor & pixel 
 
 ## Features
 
-- **Modified Median Cut + Dominance %**: Extracts 4–16 deduplicated colors sorted by dominance percentage, perceptual luminance, or hue.
+- **Modified Median Cut + Dominance %**: Extracts 4–32 deduplicated colors sorted by dominance percentage, perceptual luminance, or hue.
 - **Interactive Pixel Eyedropper**: Hover or click any pixel on the uploaded canvas to inspect coordinates, copy exact color codes, and pin swatches into your palette.
 - **Instant Sample Specimens**: 4 built-in Canvas artworks to test extraction offline in one click.
 - **OKLCH & WCAG 2.1 Audit**: Native OKLCH conversion alongside HEX, RGB, and HSL, plus automatic `AA`/`AAA` contrast scoring against white and black.

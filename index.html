@@ -60,27 +60,10 @@
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#4f46e5">
 
-    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./styles.css?v=2">
 
-    <!-- Critical Inline CSS -->
+    <!-- Custom Animations & Component Enhancements -->
     <style>
-        body {
-            margin: 0;
-        }
-
-        .nav-blur {
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-        }
-    </style>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
         body {
             font-family: 'Inter', system-ui, sans-serif;
             transition: background-color 0.3s ease, color 0.3s ease;
@@ -447,7 +430,7 @@
                     <span class="gradient-text">From Any Image</span>
                 </h1>
                 <p class="text-lg sm:text-xl text-gray-500 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed mb-10">
-                    Upload any image and instantly get its dominant color palette in HEX, RGB, and HSL formats. Copy
+                    Upload any image and instantly get its dominant color palette in HEX, RGB, HSL, and OKLCH formats. Copy
                     with one click.
                 </p>
 
@@ -533,7 +516,7 @@
                         </h2>
                         <p class="text-gray-500 dark:text-gray-400 mt-1" id="colorCount">8 dominant colors found</p>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <!-- Palette Size Selector -->
                         <div class="flex items-center gap-2">
                             <label for="paletteSizeSelect"
@@ -771,11 +754,12 @@
 
                     <!-- Blogger -->
                     <a href="https://oathanrex.blogspot.com" target="_blank" rel="noopener me"
-                        class="social-link p-2.5 rounded-xl text-gray-400 hover:text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-all">
+                        class="social-link p-2.5 rounded-xl text-gray-400 hover:text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-all"
+                        aria-label="Oathan Rex Blogger">
                         <svg width="24px" height="24px" viewBox="0 0 24 24" role="img"
                             xmlns="http://www.w3.org/2000/svg">
                             <title>Blogger icon</title>
-                            <path fill="#ffffff"
+                            <path fill="currentColor"
                                 d="M21.976 24H2.026C.9 24 0 23.1 0 21.976V2.026C0 .9.9 0 2.025 0H22.05C23.1 0 24 .9 24 2.025v19.95C24 23.1 23.1 24 21.976 24zM12 3.975H9c-2.775 0-5.025 2.25-5.025 5.025v6c0 2.774 2.25 5.024 5.025 5.024h6c2.774 0 5.024-2.25 5.024-5.024v-3.975c0-.6-.45-1.05-1.05-1.05H18c-.524 0-.976-.45-.976-.976 0-2.776-2.25-5.026-5.024-5.026zm3.074 12H9c-.525 0-.975-.45-.975-.975s.45-.976.975-.976h6.074c.526 0 .977.45.977.976s-.45.976-.975.976zm-2.55-7.95c.527 0 .976.45.976.975s-.45.975-.975.975h-3.6c-.525 0-.976-.45-.976-.975s.45-.975.975-.975h3.6z" />
                         </svg>
                     </a>
